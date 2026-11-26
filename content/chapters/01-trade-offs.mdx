@@ -1,0 +1,95 @@
+---
+chapter: 1
+title: "Trade-Offs in Data Systems Architecture"
+pagesCovered: "1–5"
+status: "in-progress"
+summary: "Why there is no single best design, what makes an app data-intensive, and the split between operational (OLTP) and analytical (OLAP) systems."
+---
+
+## The big idea
+
+There is no "best" data system — only trade-offs. The goal of the book is to teach you **which questions to ask** when comparing tools, so you can pick what fits your application instead of what's popular.
+
+## Data-intensive vs compute-intensive
+
+| | Data-intensive | Compute-intensive |
+|---|---|---|
+| The hard part is… | the data itself | one very large calculation |
+| Typical worries | volume, data changing over time, staying correct when machines fail or requests overlap, staying available | splitting the work across many processors |
+| Example *(mine, not the book's)* | a banking or e-commerce order system | weather simulation, training a large ML model |
+
+How complexity creeps in:
+
+1. **Small data on one machine** → easy.
+2. **More data or more queries** → must spread across machines → new problems.
+3. **More complex needs** → one system isn't enough → combine several specialized systems.
+
+## The standard building blocks
+
+Most data-intensive apps are assembled from the same few components, glued together with application code.
+
+<BuildingBlocks />
+
+> **Trap I fell into:** building blocks describe *what a component does* (cache, search index…). OLTP/OLAP describe *how data is accessed*. A cache is not "OLAP"; a search index is not "OLTP".
+
+Easy when your use matches what a tool was designed for. Hard when you need something no single tool does — then you must choose and combine, and reason about each option's trade-offs.
+
+## Frontend vs backend
+
+- **Frontend** — code running in the browser or mobile app. Handles **one user's** data.
+- **Backend** — server-side code handling requests (usually over HTTP). Manages data for **all** users → where the hard data problems live.
+- **Data infrastructure** — the databases, caches, and message queues the backend reads and writes.
+
+### Stateless backends
+
+<StatelessFlow />
+
+**Stateless** = once the backend finishes a request, it forgets everything about it. Anything that must survive to the next request is stored either:
+
+- on the **client** (e.g. a cookie or token it sends back), or
+- in the **server-side data infrastructure** (database, cache).
+
+> **Common confusion:** statelessness is about *where state lives*, not about security. A session token is just one way the client carries state.
+>
+> *Why it matters (general knowledge, not from these pages):* if no server holds state, any server can handle any request — so you can add, remove, or restart servers freely.
+
+## Operational vs analytical systems
+
+### Who works with data
+
+| Role | What they do with data |
+|---|---|
+| Backend engineers | Build services that read **and update** data, often for external users |
+| Business analysts | Produce reports that help management decide (business intelligence, BI) |
+| Data scientists | Look for new insights; build data/ML-driven features (recommendations, risk scoring, spam filters, search ranking) |
+
+Analysts and data scientists share two habits: they **read** data that users and services generated, and they **generally don't modify it** (except to fix mistakes) — though they may create derived datasets.
+
+### The split
+
+<OpVsAnalytical />
+
+- **Operational systems** — the backend services and data infrastructure where data is **created**. Application code reads *and* writes based on user actions.
+- **Analytical systems** — a **separate, read-only copy** of operational data, optimized for analytics.
+
+> **Common confusion:** the analytical side is not a calculation layer sitting on the operational database — it's a different system holding its own copy. The book explains why they're kept apart in the next section *(notes pending)*.
+
+### Two roles that grew out of this split
+
+- **Data engineer** — integrates operational and analytical systems; owns the organization's data infrastructure broadly.
+- **Analytics engineer** — models and transforms data so analysts and data scientists can use it.
+
+## OLTP vs OLAP
+
+"Transaction" originally meant a commercial event (a sale, a payment). The name stuck even for non-money data, meaning a group of reads and writes that form a logical unit. *(Chapter 8 defines it properly; here it loosely means low-latency reads and writes.)*
+
+<OltpVsOlap />
+
+The boundary isn't always sharp. The book's full comparison table comes next *(notes pending)*.
+
+## Pending (not yet read)
+
+- Rest of Operational vs Analytical (why keep them separate, Table 1-1)
+- Cloud vs self-hosting
+- Distributed vs single-node systems
+- Data systems, law, and society

@@ -1,0 +1,45 @@
+{
+  "sessions": [
+    {
+      "date": "2026-11-25",
+      "chapter": 1,
+      "pages": "1–5",
+      "results": [
+        {
+          "question": "Data-intensive vs compute-intensive",
+          "result": "partial",
+          "note": "Got storage vs parallel compute. Missed: data changing over time, staying consistent through failures/concurrency, availability. No examples given."
+        },
+        {
+          "question": "Match needs to building blocks",
+          "result": "partial",
+          "note": "Stream and batch correct. Answered OLAP for cache and OLTP for search index — mixed up building blocks with access patterns."
+        },
+        {
+          "question": "What 'stateless' backend means",
+          "result": "missed",
+          "note": "Framed it as security/session scoping. It means the code forgets each request; state lives on the client or in data infrastructure."
+        },
+        {
+          "question": "Operational vs analytical systems",
+          "result": "partial",
+          "note": "Described analytics as a layer on top of operational data. It is a separate, read-only copy used by analysts and data scientists."
+        },
+        {
+          "question": "Classify OLTP vs OLAP",
+          "result": "correct",
+          "note": "4/4."
+        },
+        {
+          "question": "Data engineer vs analytics engineer",
+          "result": "skipped"
+        }
+      ]
+    }
+  ],
+  "weakSpots": [
+    { "topic": "Building blocks (cache, search index) vs access patterns (OLTP/OLAP)", "chapter": 1, "status": "open" },
+    { "topic": "Meaning of a stateless backend", "chapter": 1, "status": "open" },
+    { "topic": "Analytical system = separate read-only copy, not a layer", "chapter": 1, "status": "open" }
+  ]
+}
