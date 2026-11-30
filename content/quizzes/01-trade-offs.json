@@ -1,0 +1,81 @@
+{
+  "chapter": 1,
+  "sets": [
+    {
+      "id": "ch1-p1-5",
+      "pages": "1–5",
+      "created": "2026-11-25",
+      "questions": [
+        {
+          "id": "ch1-q1",
+          "topic": "Data-intensive vs compute-intensive",
+          "prompt": "What makes an application data-intensive rather than compute-intensive? Give one real example of each.",
+          "keyPoints": [
+            "Data-intensive: the main challenge is the data — volume, how it changes over time, staying consistent despite failures and concurrency, staying available",
+            "Compute-intensive: the main challenge is parallelizing one very large computation",
+            "One plausible example of each"
+          ],
+          "modelAnswer": "Data-intensive means managing the data is the hard part: storing and processing large volumes, handling changes, staying consistent when machines fail or requests overlap, and staying available. Compute-intensive means the hard part is splitting one huge calculation across many processors. Examples: an e-commerce order system (data) vs a weather simulation or training a large ML model (compute)."
+        },
+        {
+          "id": "ch1-q2",
+          "topic": "Building blocks",
+          "prompt": "Which building block fits each need? (a) a 'trending now' list that updates seconds after users click, (b) recomputing every user's recommendations overnight, (c) a product page that's slow because the price is expensive to calculate, (d) users filtering products by keyword and brand.",
+          "keyPoints": [
+            "(a) stream processing",
+            "(b) batch processing",
+            "(c) cache",
+            "(d) search index"
+          ],
+          "modelAnswer": "(a) Stream processing — react to events as they happen. (b) Batch processing — periodically crunch accumulated data. (c) Cache — remember the expensive result to speed up reads. (d) Search index — search by keyword and filter many ways. Note: OLTP/OLAP are access patterns, not building blocks."
+        },
+        {
+          "id": "ch1-q3",
+          "topic": "Stateless backends",
+          "prompt": "Backend application code is usually 'stateless'. What does that mean, and if the code forgets everything after a request, where does the state actually live?",
+          "keyPoints": [
+            "After handling a request, the application code forgets everything about it",
+            "State that must persist lives on the client (e.g. cookie/token)",
+            "…or in server-side data infrastructure (database, cache)",
+            "It is not primarily a security concept"
+          ],
+          "modelAnswer": "Stateless means the backend code keeps nothing from one request to the next — once it replies, it forgets. Anything that must carry over is stored either on the client (a cookie or token sent back each time) or in the server-side data infrastructure such as a database or cache. That's why any server can handle any request."
+        },
+        {
+          "id": "ch1-q4",
+          "topic": "Operational vs analytical",
+          "prompt": "Operational vs analytical systems: who uses each, which one modifies data, and why does the analytical side hold a copy rather than querying the operational database directly?",
+          "keyPoints": [
+            "Operational: backend services where data is created; serve (external) users; read AND write",
+            "Analytical: used by business analysts and data scientists",
+            "Analytical side is a separate read-only copy; analysts generally don't modify data (except fixing mistakes / derived datasets)",
+            "Copy reasoning: analytical scans of huge numbers of rows would compete with low-latency operational traffic; each side is optimized differently (full answer in the next section)"
+          ],
+          "modelAnswer": "Operational systems are the backend services and data infrastructure where data is created; application code reads and writes based on user actions. Analytical systems serve business analysts and data scientists and hold a separate, read-only copy optimized for analytics — analysts read but generally don't modify. A copy is kept because big analytical scans would slow down the low-latency operational workload and the two need different optimizations."
+        },
+        {
+          "id": "ch1-q5",
+          "topic": "OLTP vs OLAP",
+          "prompt": "OLTP or OLAP, and why? (a) look up the status of order #1234, (b) average basket size per store last quarter, (c) a user updates their shipping address, (d) which two products are most often bought together.",
+          "keyPoints": [
+            "(a) OLTP — point query by key",
+            "(b) OLAP — aggregate over many records",
+            "(c) OLTP — write from user input",
+            "(d) OLAP — scan and aggregate many records"
+          ],
+          "modelAnswer": "(a) OLTP: a point query fetching one record by key. (b) OLAP: scans many records and returns an aggregate. (c) OLTP: an interactive write based on user input. (d) OLAP: scans large amounts of purchase data and aggregates pairs."
+        },
+        {
+          "id": "ch1-q6",
+          "topic": "Data roles",
+          "prompt": "In one line each: how does a data engineer's job differ from an analytics engineer's?",
+          "keyPoints": [
+            "Data engineer: integrates operational and analytical systems; responsible for data infrastructure broadly",
+            "Analytics engineer: models and transforms data so analysts and data scientists can use it"
+          ],
+          "modelAnswer": "A data engineer connects operational and analytical systems and owns the organization's data infrastructure. An analytics engineer models and transforms data to make it useful for business analysts and data scientists."
+        }
+      ]
+    }
+  ]
+}

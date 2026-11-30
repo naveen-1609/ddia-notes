@@ -3,7 +3,6 @@ import path from "path";
 import matter from "gray-matter";
 
 const CHAPTER_DIR = path.join(process.cwd(), "content", "chapters");
-const PROGRESS_FILE = path.join(process.cwd(), "content", "progress.json");
 
 export type ChapterMeta = {
   slug: string;
@@ -12,24 +11,6 @@ export type ChapterMeta = {
   pagesCovered: string;
   status: "not-started" | "in-progress" | "done";
   summary: string;
-};
-
-export type QuizResult = {
-  question: string;
-  result: "correct" | "partial" | "missed" | "skipped";
-  note?: string;
-};
-
-export type Session = {
-  date: string;
-  chapter: number;
-  pages: string;
-  results: QuizResult[];
-};
-
-export type Progress = {
-  sessions: Session[];
-  weakSpots: { topic: string; chapter: number; status: "open" | "fixed" }[];
 };
 
 function chapterFiles(): string[] {
@@ -51,10 +32,6 @@ export function getChapterSource(slug: string): string | null {
   const file = path.join(CHAPTER_DIR, `${slug}.mdx`);
   if (!fs.existsSync(file)) return null;
   return fs.readFileSync(file, "utf8");
-}
-
-export function getProgress(): Progress {
-  return JSON.parse(fs.readFileSync(PROGRESS_FILE, "utf8"));
 }
 
 /** All notes as plain text for the AI assistant (diagram components stripped). */

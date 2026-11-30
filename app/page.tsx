@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { listChapters, getProgress } from "@/lib/content";
+import { listChapters } from "@/lib/content";
+import { getProgress, summarize } from "@/lib/progress";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
   const chapters = listChapters();
-  const progress = getProgress();
-  const openWeak = progress.weakSpots.filter((w) => w.status === "open").length;
+  const { counts, weak, total } = summarize(await getProgress());
 
   return (
     <div className="container">
@@ -16,8 +18,8 @@ export default function Home() {
         </p>
         <div className="stats">
           <div><b>{chapters.length}</b><span>chapters started</span></div>
-          <div><b>{progress.sessions.length}</b><span>quiz sessions</span></div>
-          <div><b>{openWeak}</b><span>open weak spots</span></div>
+          <div><b>{counts.correct}/{total}</b><span>questions correct</span></div>
+          <div><b>{weak.length}</b><span>open weak spots</span></div>
         </div>
       </section>
 

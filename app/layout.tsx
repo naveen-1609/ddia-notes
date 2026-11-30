@@ -15,6 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Link href="/" className="brand">DDIA<span>notebook</span></Link>
           <nav>
             <Link href="/">Chapters</Link>
+            <Link href="/quiz">Quiz</Link>
             <Link href="/progress">Progress</Link>
             <Link href="/chat">Ask AI</Link>
           </nav>

@@ -137,3 +137,28 @@ a { color: inherit; }
 .composer button, .attach { border: 0; border-radius: 12px; padding: 10px 16px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
 .composer button:disabled { opacity: .5; }
 .attach { background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-size: 1.2rem; padding: 6px 14px; }
+
+/* Quiz */
+.banner { background: var(--accent2-soft); color: var(--accent2); padding: 10px 14px; border-radius: 10px; font-size: .9rem; }
+.qcard { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; }
+.qcard.correct { border-left-color: var(--good); } .qcard.partial { border-left-color: var(--warn); } .qcard.missed { border-left-color: var(--bad); }
+.qhead { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.qstatus { margin-left: auto; font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.qprompt { margin: 8px 0 10px; }
+.qcard textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px; background: var(--bg); color: var(--ink); resize: vertical; }
+.qactions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.qactions button { border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+.qactions button:disabled { opacity: .5; cursor: default; }
+.qactions button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.grade { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--accent2-soft); }
+.grade.correct { background: var(--accent-soft); }
+.grade p { margin: 4px 0 8px; } .grade ul { margin: 0 0 8px; }
+.label { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-top: 6px; }
+.small { font-size: .8rem; color: var(--muted); }
+.past { list-style: none; padding: 0; margin: 12px 0 0; }
+.past li { padding: 8px 0; border-top: 1px dashed var(--line); }
+.past-answer { font-style: italic; font-size: .9rem; margin: 2px 0 2px 18px; }
+.bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--line); margin: 4px 0 8px; }
+.bar i { display: block; height: 100%; }
+.cta { color: var(--accent); font-weight: 600; text-decoration: none; }
+.weak li { align-items: flex-start; }

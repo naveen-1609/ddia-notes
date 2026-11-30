@@ -2,7 +2,11 @@ import { notFound } from "next/navigation";
 import { compileMDX } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import { diagramComponents } from "@/components/diagrams";
-import { getChapterSource, listChapters, getProgress } from "@/lib/content";
+import Link from "next/link";
+import { getChapterSource, listChapters } from "@/lib/content";
+import { getProgress, listQuizzes } from "@/lib/progress";
+
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return listChapters().map((c) => ({ slug: c.slug }));
@@ -21,7 +25,11 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
     options: { parseFrontmatter: true, mdxOptions: { remarkPlugins: [remarkGfm] } },
   });
 
-  const sessions = getProgress().sessions.filter((s) => s.chapter === frontmatter.chapter);
+  const progress = await getProgress();
+  const questions = listQuizzes()
+    .filter((q) => q.chapter === frontmatter.chapter)
+    .flatMap((q) => q.sets.flatMap((s) => s.questions));
+  const latest = new Map(progress.attempts.map((a) => [a.questionId, a]));
 
   return (
     <article className="container prose">
@@ -31,23 +39,24 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
       </div>
       {content}
 
-      {sessions.length > 0 && (
+      {questions.length > 0 && (
         <section className="quiz-log">
-          <h2>My quiz log</h2>
-          {sessions.map((s) => (
-            <div key={s.date + s.pages} className="session">
-              <div className="session-head">{s.date} · pages {s.pages}</div>
-              <ul>
-                {s.results.map((r) => (
-                  <li key={r.question}>
-                    <span className={`dot ${r.result}`} />
-                    <b>{r.question}</b> — {r.result}
-                    {r.note && <div className="note">{r.note}</div>}
+          <h2>My quiz status</h2>
+          <div className="session">
+            <ul>
+              {questions.map((q) => {
+                const a = latest.get(q.id);
+                return (
+                  <li key={q.id}>
+                    <span className={`dot ${a?.result ?? "unanswered"}`} />
+                    <b>{q.topic}</b> — {a?.result ?? "unanswered"}
+                    {a && a.result !== "correct" && <div className="note">{a.feedback}</div>}
                   </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+                );
+              })}
+            </ul>
+          </div>
+          <p><Link href="/quiz" className="cta">Answer or retake these questions →</Link></p>
         </section>
       )}
     </article>
