@@ -39,6 +39,78 @@
       "result": "correct",
       "answer": "OLTP, OLAP, OLTP, OLAP",
       "feedback": "4/4."
+    },
+    {
+      "questionId": "ch1-q7",
+      "date": "2026-12-05",
+      "source": "chat",
+      "result": "partial",
+      "answer": "OLTP data bases are made for storing data in normalized form and queries might take longer time to retrieve information ending up using more resources and query should have to be complex with multiple joins and references.",
+      "feedback": "Covered unsuitable schema and resource cost. Missed the biggest reason, data silos across many systems, and security/compliance network isolation."
+    },
+    {
+      "questionId": "ch1-q8",
+      "date": "2026-12-05",
+      "source": "chat",
+      "result": "partial",
+      "answer": "Etl stands for extract transform and load and elt is extract load and transform. We have data ingested from api, then transformed and ingested into database. Similarly data migrated from database will be loaded directly and then transformed based on business needs.",
+      "feedback": "ETL vs ELT order correct. Missed the two extraction methods: periodic dump or continuous stream of updates."
+    },
+    {
+      "questionId": "ch1-q9",
+      "date": "2026-12-05",
+      "source": "chat",
+      "result": "partial",
+      "answer": "Hybrid transactional and analytical processing this includes both transactional it has OLTP system coupled with analytical system",
+      "feedback": "Definition and 'coupled systems' correct. Missed why it doesn't replace the warehouse (one warehouse combines hundreds of operational DBs) and the use case (fraud detection)."
+    },
+    {
+      "questionId": "ch1-q10",
+      "date": "2026-12-05",
+      "source": "chat",
+      "result": "correct",
+      "answer": "Data lake stores any sort of data file type as files while data warehouse stores as tables ... Sushi principle is having data at its raw and original format is best",
+      "feedback": "Solid. Minor gap: lakes are often cheaper because they use object storage."
+    },
+    {
+      "questionId": "ch1-q11",
+      "date": "2026-12-05",
+      "source": "chat",
+      "result": "partial",
+      "answer": "(a) system of record, (b) derived, (c) search index system of record because product id is unique, (d) warehouse can be system of record with some derived tables, (e) derived",
+      "feedback": "(a), (b), (e) right. Search index and warehouse are both derived: rebuildable copies. Uniqueness of an ID doesn't make something a source of truth."
+    },
+    {
+      "questionId": "ch1-q12",
+      "date": "2026-12-05",
+      "source": "chat",
+      "result": "missed",
+      "answer": "On prem, Hybrid, Cloud",
+      "feedback": "Answered where hardware sits, not who builds/runs. Spectrum: in-house software+ops → off-the-shelf self-hosted (even on a cloud VM) → SaaS. Rule of thumb (core competency in-house) missing."
+    },
+    {
+      "questionId": "ch1-q13",
+      "date": "2026-12-05",
+      "source": "chat",
+      "result": "partial",
+      "answer": "History of events in OLAP; fixed predefined by app in OLTP vs ad hoc in OLAP; lots of small queries vs complex; GB–TB vs TB–PB",
+      "feedback": "All four contrasts right. Didn't answer why custom SQL is blocked on OLTP: permissions and expensive queries hurting other users."
+    },
+    {
+      "questionId": "ch1-q15",
+      "date": "2026-12-05",
+      "source": "chat",
+      "result": "missed",
+      "answer": "Reverse etl is load transform and extract. Usecase where you load the raw data into a software transform it ... then using an external api to extract the data",
+      "feedback": "Reverse ETL is about direction: pushing analytical outputs (e.g. a trained recommendation model) back into operational systems."
+    },
+    {
+      "questionId": "ch1-q14",
+      "date": "2026-12-05",
+      "source": "chat",
+      "result": "partial",
+      "answer": "Product analytics is streaming or real time analytics; OLAP runs query over batch data while product analytics constantly receives data packets or streams which keeps updating underlying views or query results",
+      "feedback": "Real-time vs batch ingestion is right. Missed: it's analytics embedded in user-facing products, optimized for low latency (vs OLAP's high throughput), and no example system (Pinot, Druid, ClickHouse)."
     }
   ]
 }

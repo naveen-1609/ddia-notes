@@ -1,9 +1,9 @@
 ---
 chapter: 1
 title: "Trade-Offs in Data Systems Architecture"
-pagesCovered: "1–5"
+pagesCovered: "1–12"
 status: "in-progress"
-summary: "Why there is no single best design, what makes an app data-intensive, and the split between operational (OLTP) and analytical (OLAP) systems."
+summary: "No single best design; operational (OLTP) vs analytical (OLAP) systems; warehouses, ETL/ELT, HTAP, data lakes, reverse ETL; systems of record vs derived data; build vs buy."
 ---
 
 ## The big idea
@@ -72,7 +72,7 @@ Analysts and data scientists share two habits: they **read** data that users and
 - **Operational systems** — the backend services and data infrastructure where data is **created**. Application code reads *and* writes based on user actions.
 - **Analytical systems** — a **separate, read-only copy** of operational data, optimized for analytics.
 
-> **Common confusion:** the analytical side is not a calculation layer sitting on the operational database — it's a different system holding its own copy. The book explains why they're kept apart in the next section *(notes pending)*.
+> **Common confusion:** the analytical side is not a calculation layer sitting on the operational database — it's a different system holding its own copy. Why they're kept apart: see *Data warehousing* below.
 
 ### Two roles that grew out of this split
 
@@ -85,11 +85,136 @@ Analysts and data scientists share two habits: they **read** data that users and
 
 <OltpVsOlap />
 
-The boundary isn't always sharp. The book's full comparison table comes next *(notes pending)*.
+### OLTP vs OLAP at a glance
+
+| Property | Operational (OLTP) | Analytical (OLAP) |
+|---|---|---|
+| Main read | Point queries by key | Aggregates over many records |
+| Main write | Create / update / delete single records | Bulk import (ETL) or event stream |
+| Human user | End user of a web/mobile app | Internal analyst, for decisions |
+| Machine use | Check if an action is authorized | Detect fraud/abuse patterns |
+| Queries | Fixed, predefined by the app | Arbitrary, ad hoc exploration |
+| Volume | Many small queries | Few, complex queries |
+| Data represents | Latest state (now) | History of events over time |
+| Size | Gigabytes to terabytes | Terabytes to petabytes |
+
+**Why OLTP users can't write their own SQL:**
+
+1. **Permissions** — free-form queries could read or change data the user isn't allowed to touch.
+2. **Performance** — one expensive query slows the database for everyone else.
+
+So OLTP runs a fixed set of queries baked into the app (ad hoc queries only for maintenance). Analytical databases let users write any SQL or generate it from BI tools like Tableau, Looker or Power BI.
+
+> The "online" in OLAP is fuzzy — probably means analysts query interactively, not just via pre-built reports.
+
+### Product (real-time) analytics
+
+Analytical queries (aggregates) **embedded in a user-facing product**. Examples: Pinot, Druid, ClickHouse.
+
+| | Product / real-time analytics | Traditional OLAP |
+|---|---|---|
+| Data arrives | In real time | In batches |
+| Optimized for | Low-latency responses | High-throughput query processing |
+
+## Data warehousing
+
+Early on, one database served both OLTP and analytics (SQL handles both). From the late 1980s, companies moved analytics to a **separate database: the data warehouse**.
+
+### Why not let analysts query OLTP directly
+
+A big company runs dozens to hundreds of OLTP systems (website, checkout, inventory, routing, suppliers, HR…), each run by its own team, mostly independent.
+
+1. **Data silos** — the data you need is spread across many systems; you can't combine it in one query.
+2. **Wrong layout** — schemas and storage that suit OLTP are poor for analytics.
+3. **Expensive queries** — analytics would hurt performance for operational users.
+4. **Security / compliance** — OLTP systems may sit on a network analysts can't access.
+
+> **Trap I fell into:** "normalized tables need complex joins" only covers reason 2 (and touches 3). The big one I missed was **silos**: the warehouse exists to bring *many* systems together.
+
+### ETL into the warehouse
+
+<EtlPipeline />
+
+The warehouse holds a **read-only copy of data from all the company's OLTP systems**, brought in by:
+
+- **Extract** — via a **periodic dump** *or* a **continuous stream of updates**
+- **Transform** — into an analysis-friendly schema, cleaned up
+- **Load** — into the warehouse
+
+**ELT** swaps the last two: load first, transform inside the warehouse.
+
+When the source is a **SaaS product** (CRM, email marketing, payments), you only have its API, not its database. Connector services such as Fivetran, Singer and Airbyte handle this ETL.
+
+### HTAP (hybrid transactional/analytical processing)
+
+One system that tries to do OLTP *and* analytics without ETL. But:
+
+- Many HTAP systems are **an OLTP system plus a separate analytical system behind one interface** — the distinction still matters.
+- It **doesn't replace the warehouse**: good practice gives each operational system its own database (hundreds of them), while the company wants **one** warehouse to combine them all in a single query.
+- Useful when **one application** needs both big scans and fast single-record reads/writes. Example: **fraud detection**.
+
+> Wider trend: as workloads grow, systems get more specialized. General-purpose systems are fine at small scale.
+
+## From data warehouse to data lake
+
+Warehouses are relational and queried with SQL — great for analysts, awkward for data scientists who need to:
+
+- turn rows into **feature** vectors for ML (**feature engineering** — custom code, hard in SQL)
+- extract structure from **text** (NLP, e.g. review sentiment) or **images** (computer vision)
+
+They prefer Pandas, scikit-learn, R and Spark over a relational database.
+
+**Data lake** = a central repository holding a copy of any potentially useful data, obtained from operational systems via ETL.
+
+| | Data warehouse | Data lake |
+|---|---|---|
+| Stores | Relational tables, fixed schema | **Files**, no imposed format or schema |
+| Contents | Structured data | Anything: Avro/Parquet records, text, images, video, sensor data, feature vectors… |
+| Main users | Business analysts (SQL, BI) | Data scientists (and others) |
+| Cost | Higher | Often cheaper — commodity object storage |
+
+ETL generalized into **data pipelines**; the lake is often an **intermediate stop** on the way from operational systems to the warehouse, holding **raw** data. Each consumer transforms it the way they need — the **sushi principle**: raw data is better.
+
+## Beyond the data lake
+
+- **DataOps** — more attention to running analytical systems and pipelines, pushed partly by governance, privacy and regulations (GDPR, CCPA).
+- **Streams** — analytics fed by event streams can react in **seconds** instead of daily batch reruns (e.g. block fraud as it happens).
+- **Reverse ETL** — outputs of analytical systems are pushed **back into operational systems**. Example: a recommendation model trained on warehouse data is deployed to production to serve "people who bought X also bought Y". Tools: TFX, Kubeflow, MLflow.
+
+> **Trap I fell into:** reverse ETL is not "load, transform, extract". It's about **direction**: analytical → operational.
+
+## Systems of record vs derived data
+
+<SorVsDerived />
+
+- **System of record (source of truth)** — holds the authoritative version. New data (e.g. user input) is **written here first**. Each fact stored once (typically normalized). If another system disagrees, **this one wins**.
+- **Derived data** — produced by transforming data from another system. **Lose it and you can rebuild it** from the source. Examples: caches, indexes, materialized views, denormalized values, transformed datasets, trained models.
+
+Derived data is technically **redundant**, but often essential for fast reads, and lets you view the same data from different angles.
+
+- **Analytical systems are usually derived** — they consume data created elsewhere.
+- Operational services mix both: primary databases (record) plus indexes and caches (derived).
+- **A database is just a tool** — whether it's a system of record or derived depends on **how you use it**, not on the product.
+- Derived data needs a **process to stay updated** when the source changes; most databases don't make integrating multiple systems easy → data integration, Chapter 11.
+
+> **Traps I fell into:** a **search index is derived** (built from the product table, rebuildable) — a unique product ID doesn't make it a source of truth. A **data warehouse is derived** too — it's a read-only copy of OLTP data.
+
+## Cloud vs self-hosting
+
+**Build or buy?** Rule of thumb: do in-house what is a **core competency or competitive advantage**; leave the routine and commonplace to a vendor (nobody fabricates their own CPUs).
+
+Two separate decisions: **who builds** the software, and **who operates** it.
+
+<BuildRunSpectrum />
+
+- **Self-hosted** off-the-shelf software (e.g. installing MySQL yourself) can run **on premises** (your own hardware, even in a rented rack) **or on a cloud VM** (IaaS).
+- Variants exist, e.g. running a modified version of open-source software.
+- *How* you deploy (e.g. Kubernetes) is out of the book's scope.
+
+> **Trap I fell into:** "on-prem / hybrid / cloud" describes *where hardware sits*. The spectrum is about *who builds and who runs* — Postgres on a cloud VM is still **self-hosted**.
 
 ## Pending (not yet read)
 
-- Rest of Operational vs Analytical (why keep them separate, Table 1-1)
-- Cloud vs self-hosting
+- Pros and cons of cloud services (page 13 onward)
 - Distributed vs single-node systems
 - Data systems, law, and society

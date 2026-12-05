@@ -131,4 +131,73 @@ export function OltpVsOlap() {
   );
 }
 
-export const diagramComponents = { BuildingBlocks, StatelessFlow, OpVsAnalytical, OltpVsOlap };
+export function EtlPipeline() {
+  const sources = [
+    { app: "E-commerce site", db: "Sales DB" },
+    { app: "Stock-keeping app", db: "Inventory DB" },
+    { app: "Route planner", db: "Geo DB" },
+  ];
+  return (
+    <figure className="diagram">
+      <div className="etl">
+        <div className="etl-zone op">
+          <div className="etl-label">Operational systems (OLTP), one DB each</div>
+          <div className="etl-sources">
+            {sources.map((s) => (
+              <div key={s.db} className="etl-src"><b>{s.db}</b><span>{s.app}</span></div>
+            ))}
+          </div>
+        </div>
+        <div className="etl-steps">
+          <span>Extract<small>dump or stream</small></span>
+          <span>Transform<small>clean, reshape</small></span>
+          <span>Load</span>
+        </div>
+        <div className="etl-zone an">
+          <div className="etl-label">Analytical system</div>
+          <div className="etl-dw"><b>Data warehouse</b><span>read-only copy of all sources, queried by analysts</span></div>
+        </div>
+      </div>
+      <figcaption>ETL into a warehouse. In ELT, data is loaded first and transformed inside the warehouse.</figcaption>
+    </figure>
+  );
+}
+
+export function SorVsDerived() {
+  return (
+    <figure className="diagram">
+      <div className="sor">
+        <div className="sor-src"><b>System of record</b><span>written first · authoritative · wins conflicts</span><em>e.g. orders table</em></div>
+        <div className="sor-arrow" aria-hidden>derive →</div>
+        <div className="sor-derived">
+          {["Cache", "Search index", "Materialized view", "Data warehouse", "Trained ML model"].map((d) => (
+            <div key={d}>{d}</div>
+          ))}
+          <span>Derived: redundant, rebuildable from the source</span>
+        </div>
+      </div>
+      <figcaption>Same database product can play either role. It depends on how you use it.</figcaption>
+    </figure>
+  );
+}
+
+export function BuildRunSpectrum() {
+  const pts = [
+    { who: "In-house software, in-house operations", eg: "your application code" },
+    { who: "Off-the-shelf software, in-house operations", eg: "Postgres/MySQL you install on your servers or a cloud VM (IaaS)" },
+    { who: "Off-the-shelf software, outsourced operations", eg: "cloud service / SaaS" },
+  ];
+  return (
+    <figure className="diagram">
+      <div className="spectrum">
+        {pts.map((p) => (
+          <div key={p.who} className="spec-pt"><b>{p.who}</b><span>{p.eg}</span></div>
+        ))}
+      </div>
+      <div className="spec-axis"><span>More control · bigger investment</span><span>Less control · smaller investment</span></div>
+      <figcaption>Who builds it, and who runs it</figcaption>
+    </figure>
+  );
+}
+
+export const diagramComponents = { BuildingBlocks, StatelessFlow, OpVsAnalytical, OltpVsOlap, EtlPipeline, SorVsDerived, BuildRunSpectrum };

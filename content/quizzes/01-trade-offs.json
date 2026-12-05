@@ -76,6 +76,122 @@
           "modelAnswer": "A data engineer connects operational and analytical systems and owns the organization's data infrastructure. An analytics engineer models and transforms data to make it useful for business analysts and data scientists."
         }
       ]
+    },
+    {
+      "id": "ch1-p5-12",
+      "pages": "5–12",
+      "created": "2026-12-05",
+      "questions": [
+        {
+          "id": "ch1-q7",
+          "topic": "Why a separate warehouse",
+          "prompt": "Give three reasons why analysts shouldn't query OLTP databases directly.",
+          "keyPoints": [
+            "Data silos: data is spread across many operational systems and can't be combined in one query",
+            "OLTP schemas and data layouts are poorly suited to analytics",
+            "Expensive analytical queries would hurt performance for operational users",
+            "Security/compliance: OLTP systems may be on a network analysts can't access"
+          ],
+          "modelAnswer": "Data silos (data spread across many systems, impossible to join in one query); OLTP schemas/layouts suit transactions not analytics; heavy analytical queries would slow the system for operational users; and OLTP systems may sit in a separate network analysts aren't allowed into for security or compliance."
+        },
+        {
+          "id": "ch1-q8",
+          "topic": "ETL vs ELT",
+          "prompt": "ETL vs ELT: what's the difference? And name the two ways data can be extracted from an operational database.",
+          "keyPoints": [
+            "ETL: extract, transform, then load into the warehouse",
+            "ELT: load first, then transform inside the warehouse",
+            "Extraction via a periodic data dump",
+            "…or via a continuous stream of updates"
+          ],
+          "modelAnswer": "ETL transforms data into an analysis-friendly, cleaned-up schema before loading it into the warehouse; ELT loads it first and transforms inside the warehouse. Data is extracted from OLTP databases either as a periodic dump or as a continuous stream of updates."
+        },
+        {
+          "id": "ch1-q9",
+          "topic": "HTAP",
+          "prompt": "What is HTAP? Why doesn't it replace a data warehouse? Give one use case where it makes sense.",
+          "keyPoints": [
+            "One system doing both OLTP and analytics without ETL between systems",
+            "Often internally an OLTP system plus a separate analytical system behind one interface",
+            "Doesn't replace the warehouse: companies have many operational databases (one per service) but want one warehouse to combine them in a single query",
+            "Useful when one application needs both large scans and low-latency single-record reads/writes, e.g. fraud detection"
+          ],
+          "modelAnswer": "HTAP aims to handle OLTP and analytics in one system without ETL, though many are really an OLTP engine plus an analytical engine behind one interface. It doesn't replace a warehouse because organizations run hundreds of separate operational databases and need one place to combine them. It fits when a single application needs both big scans and fast single-record reads/writes — fraud detection, for example."
+        },
+        {
+          "id": "ch1-q10",
+          "topic": "Data lake vs warehouse",
+          "prompt": "Give two differences between a data lake and a data warehouse, explain why data scientists pushed toward lakes, and state the 'sushi principle'.",
+          "keyPoints": [
+            "Lake stores files with no imposed format or schema; warehouse is relational tables queried via SQL",
+            "Lake can hold any data (Parquet/Avro, text, images, video, feature vectors…) and is often cheaper (object storage)",
+            "Data scientists need feature engineering, NLP, computer vision with Python/R/Spark — hard in SQL",
+            "Sushi principle: raw data is better; each consumer transforms raw data as they need"
+          ],
+          "modelAnswer": "A warehouse holds relational tables queried with SQL; a lake holds files in any format with no imposed schema, and is often cheaper because it uses commodity object storage. Data scientists needed feature engineering, NLP and computer vision with tools like Pandas, scikit-learn, R and Spark, which don't fit a relational warehouse. Sushi principle: raw data is better — keep it raw and let each consumer transform it."
+        },
+        {
+          "id": "ch1-q11",
+          "topic": "System of record vs derived",
+          "prompt": "System of record or derived, and why? (a) the orders table checkout writes to, (b) a product page cache, (c) a product search index, (d) the data warehouse, (e) a trained recommendation model. Can the same database product be either?",
+          "keyPoints": [
+            "(a) system of record: written first, authoritative",
+            "(b) derived: can be rebuilt from the source",
+            "(c) derived: an index built from the product data",
+            "(d) derived: a read-only copy of operational data",
+            "(e) derived: produced by processing source data",
+            "Yes: a database is just a tool; the role depends on how it's used"
+          ],
+          "modelAnswer": "(a) System of record — data is written there first and it's authoritative. (b), (c), (d), (e) are all derived: caches, indexes, warehouse copies and trained models are produced from other data and can be rebuilt from the source. The same database product can play either role; it depends on how the application uses it."
+        },
+        {
+          "id": "ch1-q12",
+          "topic": "Build vs buy spectrum",
+          "prompt": "Where does each sit on the build/run spectrum: (a) your own application code, (b) PostgreSQL installed on a cloud VM, (c) a fully managed SaaS database? What's the rule of thumb for deciding what to build in-house?",
+          "keyPoints": [
+            "(a) in-house software, in-house operations",
+            "(b) off-the-shelf software, in-house operations (self-hosted, even though on a cloud VM/IaaS)",
+            "(c) off-the-shelf software, outsourced operations",
+            "Rule of thumb: build in-house what's a core competency or competitive advantage; buy the routine/commonplace"
+          ],
+          "modelAnswer": "(a) In-house software run in-house. (b) Off-the-shelf software you operate yourself — self-hosted, even though the VM is in the cloud (IaaS). (c) Off-the-shelf software operated by a vendor. Build in-house what's a core competency or competitive advantage; leave non-core, commonplace things to vendors."
+        },
+        {
+          "id": "ch1-q13",
+          "topic": "OLTP vs OLAP table",
+          "prompt": "Contrast OLTP and OLAP on what the data represents, query type, query volume and dataset size. Why are users usually not allowed to write custom SQL against OLTP?",
+          "keyPoints": [
+            "Data: latest state (OLTP) vs history of events over time (OLAP)",
+            "Queries: fixed, predefined by the app vs arbitrary ad hoc by analysts",
+            "Volume: many small queries vs few complex ones",
+            "Size: GB–TB vs TB–PB",
+            "No custom SQL on OLTP: could read/modify data without permission, and expensive queries hurt other users"
+          ],
+          "modelAnswer": "OLTP holds the latest state; OLAP holds the history of events. OLTP runs fixed queries defined by the app; OLAP allows ad hoc queries from analysts. OLTP sees many small queries, OLAP few complex ones. OLTP is gigabytes to terabytes, OLAP terabytes to petabytes. Custom SQL is blocked on OLTP because it could bypass permissions and because expensive queries would degrade performance for everyone."
+        },
+        {
+          "id": "ch1-q14",
+          "topic": "Product analytics",
+          "prompt": "What is product (real-time) analytics, how does it differ from traditional OLAP in data ingestion and optimization, and name one example system.",
+          "keyPoints": [
+            "Analytical (aggregate) queries embedded in user-facing products",
+            "Ingests data in real time vs traditional OLAP batch ingestion",
+            "Optimized for low-latency responses vs high-throughput query processing",
+            "Examples: Pinot, Druid, ClickHouse"
+          ],
+          "modelAnswer": "Product or real-time analytics runs aggregate queries inside user-facing products. It ingests data in real time and is optimized for low-latency answers, while traditional OLAP ingests in batches and is optimized for high-throughput query processing. Examples: Apache Pinot, Druid, ClickHouse."
+        },
+        {
+          "id": "ch1-q15",
+          "topic": "Reverse ETL",
+          "prompt": "What is reverse ETL? Give one example.",
+          "keyPoints": [
+            "Making outputs of analytical systems available to operational systems (analytical → operational direction)",
+            "Example: an ML model trained on analytical data deployed to production to serve recommendations"
+          ],
+          "modelAnswer": "Reverse ETL moves results from analytical systems back into operational systems. Example: a recommendation model trained on warehouse data is deployed so the live app can show 'people who bought X also bought Y' (using tools such as MLflow, TFX or Kubeflow)."
+        }
+      ]
     }
   ]
 }
